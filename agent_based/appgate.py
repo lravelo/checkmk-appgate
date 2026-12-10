@@ -82,6 +82,12 @@ def discover_appgate_core(section):
 
 
 def check_appgate_core(item, section):
+    if item != "Status":
+        yield Result(
+            state=State.UNKNOWN,
+            summary=f"Unsupported core service item: {item}; rediscover services",
+        )
+        return
 
     if section["status"].lower() != "healthy":
         yield Result(
@@ -111,20 +117,20 @@ def _has_controller_function(functions_section):
     )
 
 
-def discover_appgate_database(functions_section, database_section):
-    if _has_controller_function(functions_section):
+def discover_appgate_database(section_appgate_functions, section_appgate_database):
+    if _has_controller_function(section_appgate_functions):
         yield Service()
 
 
-def check_appgate_database(functions_section, database_section):
-    if not _has_controller_function(functions_section):
+def check_appgate_database(section_appgate_functions, section_appgate_database):
+    if not _has_controller_function(section_appgate_functions):
         yield Result(
             state=State.UNKNOWN,
             summary="Controller function not detected",
         )
         return
 
-    if database_section is None:
+    if section_appgate_database is None:
         yield Result(
             state=State.UNKNOWN,
             summary="Database SNMP data is unavailable",
@@ -132,19 +138,22 @@ def check_appgate_database(functions_section, database_section):
         return
 
     state = State.OK
-    if database_section["db_conflicts"] > 0 or database_section["node_state"] != "ACTIVE":
+    if (
+        section_appgate_database["db_conflicts"] > 0
+        or section_appgate_database["node_state"] != "ACTIVE"
+    ):
         state = State.CRIT
 
-    yield Metric("count", database_section["db_conflicts"])
-    yield Metric("bytes", database_section["db_size"], boundaries=(0, None))
+    yield Metric("count", section_appgate_database["db_conflicts"])
+    yield Metric("bytes", section_appgate_database["db_size"], boundaries=(0, None))
     yield Result(
         state=state,
         summary=(
-            f"Node={database_section['node_state']}, "
-            f"Raft={database_section['raft_state']}, "
-            f"Database size={database_section['db_size']} bytes, "
-            f"Conflicts={database_section['db_conflicts']}, "
-            f"License={database_section['license_days']} days"
+            f"Node={section_appgate_database['node_state']}, "
+            f"Raft={section_appgate_database['raft_state']}, "
+            f"Database size={section_appgate_database['db_size']} bytes, "
+            f"Conflicts={section_appgate_database['db_conflicts']}, "
+            f"License={section_appgate_database['license_days']} days"
         ),
     )
 
