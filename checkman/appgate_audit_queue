@@ -7,7 +7,7 @@ description:
  Monitors the current and maximum sizes of the Appgate SDP audit queue.
 
 inventory:
- One audit queue service is created.
+ One service is created when both queue values are reported.
 
 checks:
  The service is CRIT when the queue reaches its configured limit and UNKNOWN
