@@ -1,6 +1,6 @@
 title: Appgate SDP: Certificates
 agents: snmp
-catalog: applications
+catalog: app/appgate
 license: GPL
 distribution: check_mk
 description:
