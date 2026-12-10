@@ -1,6 +1,6 @@
 title: Appgate SDP: Database
 agents: snmp
-catalog: app/appgate
+catalog: app/Appgate
 license: GPLv2
 distribution: check_mk
 description:
