@@ -1,0 +1,23 @@
+{
+    "author": "Appgate SDP Monitoring",
+    "description": "SNMP monitoring for Appgate SDP appliances.",
+    "download_url": "pending",
+    "files": {
+        "cmk_addons_plugins": [
+            "appgate/agent_based/appgate.py",
+            "appgate/checkman/appgate_core",
+            "appgate/checkman/appgate_replication",
+            "appgate/checkman/appgate_certs",
+            "appgate/checkman/appgate_license",
+            "appgate/checkman/appgate_functions",
+            "appgate/checkman/appgate_suspensions",
+            "appgate/checkman/appgate_replication_lag",
+            "appgate/checkman/appgate_audit_queue",
+        ],
+    },
+    "name": "appgate_sdp",
+    "title": "Appgate SDP Monitoring",
+    "version": "1.0.0",
+    "version.min_required": "2.4.0",
+    "version.usable_until": None,
+}
