@@ -1,0 +1,13 @@
+title: Appgate SDP: Database replication
+agents: snmp
+catalog: applications
+license: GPL
+distribution: check_mk
+description:
+ Checks database replication connectivity to each reported peer.
+
+inventory:
+ One service is created for each replication peer.
+
+checks:
+ The service is OK when the peer is connected and CRIT otherwise.
