@@ -1,0 +1,16 @@
+title: Appgate SDP: Functions
+agents: snmp
+catalog: applications
+license: GPL
+distribution: check_mk
+description:
+ Monitors the status and active sessions of each Appgate SDP function.
+
+inventory:
+ One service is created for each reported function.
+
+checks:
+ The service is OK when the function status is `healthy` and CRIT otherwise.
+
+perfdata:
+ Reports the active session count.
