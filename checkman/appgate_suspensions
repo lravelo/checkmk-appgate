@@ -1,7 +1,7 @@
 title: Appgate SDP: Suspended functions
 agents: snmp
-catalog: app/appgate
-license: GPL
+catalog: app/Appgate
+license: GPLv2
 distribution: check_mk
 description:
  Monitors whether Appgate SDP functions have been suspended.
