@@ -1,0 +1,17 @@
+title: Appgate SDP: Suspended functions
+agents: snmp
+catalog: applications
+license: GPL
+distribution: check_mk
+description:
+ Monitors whether Appgate SDP functions have been suspended.
+
+inventory:
+ One service is created for the suspension status.
+
+checks:
+ The service is CRIT when one or more functions are suspended and UNKNOWN
+ when a suspension value is invalid.
+
+perfdata:
+ Reports the number of suspended functions.
