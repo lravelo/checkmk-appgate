@@ -1,7 +1,7 @@
 {
     "author": "Appgate SDP Monitoring",
     "description": "SNMP monitoring for Appgate SDP appliances.",
-    "download_url": "pending",
+    "download_url": "https://github.com/lravelo/checkmk-appgate",
     "files": {
         "cmk_addons_plugins": [
             "appgate/agent_based/appgate.py",
