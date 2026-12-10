@@ -1,0 +1,13 @@
+title: Appgate SDP: Database replication lag
+agents: snmp
+catalog: applications
+license: GPL
+distribution: check_mk
+description:
+ Reports replay lag for each database replication slot.
+
+inventory:
+ One service is created for each replication slot.
+
+perfdata:
+ Reports replay lag in bytes.
