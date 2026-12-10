@@ -18,7 +18,7 @@
     },
     "name": "appgate_sdp",
     "title": "Appgate SDP Monitoring",
-    "version": "1.0.0",
+    "version": "1.0.2",
     "version.min_required": "2.4.0p34",
     "version.usable_until": None,
 }
