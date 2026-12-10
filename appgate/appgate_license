@@ -1,0 +1,16 @@
+title: Appgate SDP: License utilization
+agents: snmp
+catalog: applications
+license: GPL
+distribution: check_mk
+description:
+ Monitors licensed user and site utilization.
+
+inventory:
+ Separate services are created for users and sites.
+
+checks:
+ The service is WARN at 80 percent utilization and CRIT at 90 percent.
+
+perfdata:
+ Reports used and percentage metrics.
