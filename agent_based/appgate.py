@@ -309,6 +309,13 @@ check_plugin_appgate_certs = CheckPlugin(
 # match your current walk.
 
 def parse_appgate_license(string_table):
+    if (
+        not string_table
+        or len(string_table[0]) < 4
+        or any(not value for value in string_table[0][:4])
+    ):
+        return None
+
     row = string_table[0]
 
     return {
