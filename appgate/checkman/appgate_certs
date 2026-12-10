@@ -1,0 +1,13 @@
+title: Appgate SDP: Certificates
+agents: snmp
+catalog: applications
+license: GPL
+distribution: check_mk
+description:
+ Monitors the remaining validity of the CA and appliance certificates.
+
+inventory:
+ A service is created for each certificate.
+
+checks:
+ The service is WARN below 60 days remaining and CRIT below 30 days.
