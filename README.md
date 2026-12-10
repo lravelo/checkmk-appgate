@@ -18,7 +18,7 @@ The SNMP check plugins discover the following services:
 | Service | Behavior |
 | --- | --- |
 | AppGate Status | OK when the appliance status is `healthy`; otherwise CRIT. |
-| AppGate Database | CRIT for database conflicts or a node state other than `ACTIVE`; reports database size and conflicts as metrics. |
+| AppGate Database | Discovered only when the appliance reports a Controller function; CRIT for database conflicts or a node state other than `ACTIVE`, and reports database size and conflicts as metrics. |
 | AppGate Replication | One service per peer; CRIT when a peer is disconnected. |
 | AppGate Certificate | One service for each certificate; WARN below 60 days and CRIT below 30 days remaining. |
 | AppGate License | Separate Users and Sites services; WARN at 80% utilization and CRIT at 90%. |
@@ -40,6 +40,9 @@ Build the package from a Checkmk site, where the `mkp` command is available:
 The `mkp package` command creates the `.mkp` in the site's local package
 directory and activates the package on that site. The plugin file and the
 manual pages are included in the manifest at `appgate.info`.
+When upgrading an existing installation, rediscover services so the database
+service is reassigned from the core check to the controller-only database
+check.
 
 ## Checkmk Exchange
 
