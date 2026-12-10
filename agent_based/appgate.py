@@ -584,6 +584,13 @@ check_plugin_appgate_replication_lag = CheckPlugin(
 ##############################################################################
 
 def parse_appgate_audit_queue(string_table):
+    if (
+        not string_table
+        or len(string_table[0]) < 2
+        or any(not value for value in string_table[0][:2])
+    ):
+        return None
+
     row = string_table[0]
     return {
         "queued": int(row[0]),
