@@ -1,0 +1,15 @@
+title: Appgate SDP: Database
+agents: snmp
+catalog: app/appgate
+license: GPLv2
+distribution: check_mk
+description:
+ Monitors the Appgate SDP controller database. The service is discovered only
+ when the appliance reports a Controller function. It is CRIT when database
+ conflicts are reported or the database node state is not `ACTIVE`.
+
+discovery:
+ One service is created when a Controller function is present.
+
+perfdata:
+ Reports database size in bytes and database conflict count.
