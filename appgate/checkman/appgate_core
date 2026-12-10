@@ -1,0 +1,20 @@
+title: Appgate SDP: Core status and database
+agents: snmp
+catalog: applications
+license: GPL
+distribution: check_mk
+description:
+ This check discovers appliance status and database services on Appgate SDP
+ appliances.
+
+ The status service is OK when the reported appliance status is `healthy`.
+ The database service is CRIT when the node state is not `ACTIVE` or when
+ database conflicts are reported. The database service also reports database
+ size and conflict count as performance data.
+
+inventory:
+ One status service and one database service are created.
+
+perfdata:
+ The database service reports the database size in bytes and database
+ conflicts as metrics.
