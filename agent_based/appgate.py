@@ -21,11 +21,6 @@ def parse_appgate_core(string_table):
 
     return {
         "status": row[0],
-        "license_days": int(row[1]),
-        "db_size": int(row[2]),
-        "db_conflicts": int(row[3]),
-        "raft_state": row[4],
-        "node_state": row[5],
     }
 
 
@@ -40,11 +35,43 @@ snmp_section_appgate_core = SimpleSNMPSection(
         base=".1.3.6.1.4.1.7607.1",
         oids=[
             "1.26.0",      # apnStatus
-            "3.16.0",      # ctrLicenseDaysRemaining
-            "3.25.1.0",    # ctrDatabaseSize
-            "3.25.2.0",    # ctrDatabaseConflicts
-            "3.25.3.0",    # ctrDatabaseRaftState
-            "3.25.4.0",    # ctrDatabaseNodeState
+        ],
+    ),
+)
+
+
+def parse_appgate_database(string_table):
+    if not string_table:
+        return None
+
+    row = string_table[0]
+    if len(row) < 5 or any(not value for value in row[:5]):
+        return None
+
+    return {
+        "license_days": int(row[0]),
+        "db_size": int(row[1]),
+        "db_conflicts": int(row[2]),
+        "raft_state": row[3],
+        "node_state": row[4],
+    }
+
+
+snmp_section_appgate_database = SimpleSNMPSection(
+    name="appgate_database",
+    parse_function=parse_appgate_database,
+    detect=startswith(
+        ".1.3.6.1.2.1.1.1.0",
+        "Appgate SDP",
+    ),
+    fetch=SNMPTree(
+        base=".1.3.6.1.4.1.7607.1.3",
+        oids=[
+            "16.0",    # ctrLicenseDaysRemaining
+            "25.1.0",  # ctrDatabaseSize
+            "25.2.0",  # ctrDatabaseConflicts
+            "25.3.0",  # ctrDatabaseRaftState
+            "25.4.0",  # ctrDatabaseNodeState
         ],
     ),
 )
@@ -52,47 +79,21 @@ snmp_section_appgate_core = SimpleSNMPSection(
 
 def discover_appgate_core(section):
     yield Service(item="Status")
-    yield Service(item="Database")
 
 
 def check_appgate_core(item, section):
 
-    if item == "Status":
-
-        if section["status"].lower() != "healthy":
-            yield Result(
-                state=State.CRIT,
-                summary=f"Status: {section['status']}",
-            )
-            return
-
+    if section["status"].lower() != "healthy":
         yield Result(
-            state=State.OK,
-            summary="Appliance healthy",
+            state=State.CRIT,
+            summary=f"Status: {section['status']}",
         )
+        return
 
-    elif item == "Database":
-
-        state = State.OK
-
-        if section["db_conflicts"] > 0:
-            state = State.CRIT
-
-        if section["node_state"] != "ACTIVE":
-            state = State.CRIT
-
-        yield Metric("count", section["db_conflicts"])
-        yield Metric("bytes", section["db_size"], boundaries=(0, None))
-        yield Result(
-            state=state,
-            summary=(
-                f"Node={section['node_state']}, "
-                f"Raft={section['raft_state']}, "
-                f"Database size={section['db_size']} bytes, "
-                f"Conflicts={section['db_conflicts']}, "
-                f"License={section['license_days']} days"
-            ),
-        )
+    yield Result(
+        state=State.OK,
+        summary="Appliance healthy",
+    )
 
 
 check_plugin_appgate_core = CheckPlugin(
@@ -101,6 +102,59 @@ check_plugin_appgate_core = CheckPlugin(
     sections=["appgate_core"],
     discovery_function=discover_appgate_core,
     check_function=check_appgate_core,
+)
+
+
+def _has_controller_function(functions_section):
+    return functions_section is not None and any(
+        "controller" in function_name.casefold() for function_name in functions_section
+    )
+
+
+def discover_appgate_database(functions_section, database_section):
+    if _has_controller_function(functions_section):
+        yield Service()
+
+
+def check_appgate_database(functions_section, database_section):
+    if not _has_controller_function(functions_section):
+        yield Result(
+            state=State.UNKNOWN,
+            summary="Controller function not detected",
+        )
+        return
+
+    if database_section is None:
+        yield Result(
+            state=State.UNKNOWN,
+            summary="Database SNMP data is unavailable",
+        )
+        return
+
+    state = State.OK
+    if database_section["db_conflicts"] > 0 or database_section["node_state"] != "ACTIVE":
+        state = State.CRIT
+
+    yield Metric("count", database_section["db_conflicts"])
+    yield Metric("bytes", database_section["db_size"], boundaries=(0, None))
+    yield Result(
+        state=state,
+        summary=(
+            f"Node={database_section['node_state']}, "
+            f"Raft={database_section['raft_state']}, "
+            f"Database size={database_section['db_size']} bytes, "
+            f"Conflicts={database_section['db_conflicts']}, "
+            f"License={database_section['license_days']} days"
+        ),
+    )
+
+
+check_plugin_appgate_database = CheckPlugin(
+    name="appgate_database",
+    service_name="AppGate Database",
+    sections=["appgate_functions", "appgate_database"],
+    discovery_function=discover_appgate_database,
+    check_function=check_appgate_database,
 )
 
 ##############################################################################
